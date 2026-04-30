@@ -3,194 +3,189 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SPC Analytics - Pure Professional</title>
+    <title>품질 분석 시스템 | Samsung SPC</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --samsung-blue: #034EA2;
+            --text-main: #000000;
+            --text-sub: #707070;
+            --border-light: #e5e5e5;
+        }
         body { 
-            font-family: 'Pretendard', -apple-system, sans-serif; 
+            font-family: 'Inter', sans-serif; 
             background-color: #ffffff; 
-            color: #000000; 
-            letter-spacing: -0.04em;
+            color: var(--text-main);
+            letter-spacing: -0.03em;
         }
-        .main-container { max-width: 1400px; margin: 0 auto; padding: 40px; }
+        .master-container { max-width: 1300px; margin: 0 auto; padding: 60px 20px; }
         
-        /* 1. 번잡한 배경색 제거 및 선 위주의 깔끔한 레이아웃 */
-        .analysis-section {
-            border-top: 2px solid #000;
-            padding: 40px 0;
-            margin-bottom: 60px;
+        /* Samsung.com 스타일 섹션 */
+        .content-card {
+            border-bottom: 1px solid var(--border-light);
+            padding: 80px 0;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 60px;
         }
 
-        /* 2. 왼쪽 데이터 가독성 강화: 글자 크기 대폭 상향 */
-        .metric-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px 0;
-            border-bottom: 1px solid #eee;
-        }
-        .metric-label { font-size: 18px; font-weight: 700; color: #444; }
-        .metric-value { font-size: 24px; font-weight: 900; color: #000; }
+        /* 텍스트 밸런스 조정: 제목 크기 최적화 */
+        .param-title { font-size: 32px; font-weight: 700; margin-bottom: 30px; letter-spacing: -0.05em; }
+        .metric-group { margin-bottom: 24px; }
+        .m-label { font-size: 14px; font-weight: 700; color: var(--text-sub); display: block; margin-bottom: 4px; }
+        .m-value { font-size: 22px; font-weight: 700; color: var(--text-main); }
+        .m-highlight { font-size: 56px; font-weight: 900; line-height: 1; }
 
-        .chart-area { height: 500px; position: relative; margin-top: 20px; }
-        
-        /* 업로드 영역 디자인 정제 */
+        /* UI 컴포넌트 */
         #dropZone {
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            background: #fff;
+            border: 1px solid #000;
+            border-radius: 30px;
             padding: 60px;
             text-align: center;
             cursor: pointer;
+            transition: all 0.3s;
         }
+        #dropZone:hover { background-color: #f8f8f8; }
         
-        .btn-execute {
-            background: #000;
+        .btn-samsung {
+            background-color: #000;
             color: #fff;
-            width: 100%;
-            padding: 20px;
-            font-weight: 800;
-            font-size: 18px;
-            margin-top: 20px;
+            border-radius: 30px;
+            padding: 18px 60px;
+            font-weight: 700;
+            font-size: 16px;
+            transition: all 0.2s;
         }
-        
-        .summary-item {
-            border: 1px solid #eee;
-            padding: 15px;
-            text-align: center;
-        }
+        .btn-samsung:hover:not(:disabled) { background-color: var(--samsung-blue); }
+
+        .chart-box { height: 480px; width: 100%; position: relative; }
     </style>
 </head>
 <body>
 
-    <div class="main-container">
-        <header class="flex justify-between items-baseline mb-20">
-            <h1 class="text-4xl font-black tracking-tighter">QUALITY DATA ANALYSIS</h1>
-            <p class="text-gray-400 font-bold text-sm">S-GRADE HARDWARE VALIDATION</p>
+    <div class="master-container">
+        <header class="flex justify-between items-baseline mb-24">
+            <h1 class="text-2xl font-black">SAMSUNG <span class="font-normal">Quality Data Lab</span></h1>
+            <nav class="flex gap-8 text-sm font-bold text-gray-500">
+                <span>데이터 분석</span>
+                <span>신뢰성 검증</span>
+                <span>공정 능력 리포트</span>
+            </nav>
         </header>
 
-        <section class="grid grid-cols-1 md:grid-cols-4 gap-10 mb-20">
+        <section class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-32 items-center">
             <div id="dropZone" class="md:col-span-3">
                 <input type="file" id="fileInput" class="hidden" accept=".csv">
-                <p class="text-xl font-bold">CLICK OR DRAG CSV FILE</p>
-                <div id="fileStatus" class="mt-2 text-blue-600 font-bold uppercase"></div>
+                <p class="text-lg font-bold">CSV 파일을 이곳에 드래그하거나 클릭하여 선택하세요</p>
             </div>
             <div>
-                <button id="startBtn" disabled class="btn-execute disabled:opacity-10">RUN ANALYSIS</button>
+                <button id="startBtn" disabled class="btn-samsung w-full shadow-lg">분석 실행</button>
             </div>
         </section>
 
-        <div id="summaryDashboard" class="hidden mb-20">
-            <h3 class="text-xl font-black mb-6 uppercase">Total Cpk List</h3>
-            <div id="summaryCards" class="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-10 gap-2"></div>
-        </div>
-
-        <div id="resultsWrapper"></div>
+        <div id="summaryList" class="hidden flex flex-wrap gap-2 mb-20"></div>
+        <div id="mainContainer"></div>
     </div>
 
     <script>
         let rawData = [];
         const fileInput = document.getElementById('fileInput');
         const startBtn = document.getElementById('startBtn');
-        const fileStatus = document.getElementById('fileStatus');
-        const resultsWrapper = document.getElementById('resultsWrapper');
-        const summaryDashboard = document.getElementById('summaryDashboard');
-        const summaryCards = document.getElementById('summaryCards');
+        const mainContainer = document.getElementById('mainContainer');
+        const summaryList = document.getElementById('summaryList');
         const dropZone = document.getElementById('dropZone');
 
-        dropZone.addEventListener('click', () => fileInput.click());
-        fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
-        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.style.borderColor = '#000'; });
-        dropZone.addEventListener('dragleave', () => { dropZone.style.borderColor = '#ddd'; });
-        dropZone.addEventListener('drop', (e) => { e.preventDefault(); handleFiles(e.dataTransfer.files); });
-
-        function handleFiles(files) {
-            if (!files.length) return;
-            Papa.parse(files[0], {
+        dropZone.onclick = () => fileInput.click();
+        fileInput.onchange = (e) => {
+            const file = e.target.files[0];
+            Papa.parse(file, {
                 skipEmptyLines: true,
-                complete: function(results) {
-                    rawData = results.data.filter(row => row.some(cell => cell.trim() !== ""));
-                    fileStatus.innerText = `File: ${files[0].name.toUpperCase()}`;
+                complete: function(res) {
+                    rawData = res.data.filter(r => r.some(c => c.trim() !== ""));
+                    dropZone.innerHTML = `<span class="text-blue-600 font-bold">${file.name}</span> 로드 완료`;
                     startBtn.disabled = false;
                 }
             });
-        }
+        };
 
-        startBtn.addEventListener('click', () => {
-            resultsWrapper.innerHTML = '';
-            summaryCards.innerHTML = '';
-            summaryDashboard.classList.remove('hidden');
+        startBtn.onclick = () => {
+            mainContainer.innerHTML = '';
+            summaryList.innerHTML = '';
+            summaryList.classList.remove('hidden');
             const cols = rawData[0].length;
-            for (let i = 0; i < cols; i++) { analyzeColumn(i); }
-        });
+            for (let i = 0; i < cols; i++) { analyze(i); }
+        };
 
-        function analyzeColumn(idx) {
-            const title = rawData[0][idx] || `Param ${idx + 1}`;
+        function analyze(idx) {
+            const title = rawData[0][idx] || `항목 ${idx + 1}`;
             const lsl = parseFloat(rawData[1][idx]);
             const usl = parseFloat(rawData[2][idx]);
-            const values = rawData.slice(3).map(row => parseFloat(row[idx])).filter(v => !isNaN(v));
-
+            const values = rawData.slice(3).map(r => parseFloat(r[idx])).filter(v => !isNaN(v));
             if (values.length < 2) return;
 
             const n = values.length;
             const mean = values.reduce((a, b) => a + b, 0) / n;
             const std = Math.sqrt(values.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (n - 1));
-            const cv = (std / Math.abs(mean)) * 100;
+            
+            // 최빈값 정밀 계산
+            const counts = {}; let maxF = 0; let mode = values[0];
+            values.forEach(v => {
+                const k = Math.round(v * 1000)/1000;
+                counts[k] = (counts[k]||0)+1;
+                if(counts[k] > maxF){ maxF = counts[k]; mode = parseFloat(k); }
+            });
 
-            const freq = {}; let maxF = 0; let mode = values[0];
-            values.forEach(v => { const k = Math.round(v * 1000)/1000; freq[k] = (freq[k]||0)+1; if(freq[k]>maxF){maxF=freq[k]; mode=parseFloat(k);} });
-
+            // Cp, Cpk 계산
             const cp = (usl - lsl) / (6 * std);
-            const cpk = Math.min((usl - mean) / (3 * std), (mean - lsl) / (3 * std));
+            const cpu = (usl - mean) / (3 * std);
+            const cpl = (mean - lsl) / (3 * std);
+            const cpk = Math.min(cpu, cpl);
 
-            const sCard = document.createElement('div');
-            sCard.className = 'summary-item';
-            sCard.innerHTML = `<div class="text-[10px] font-bold text-gray-400 mb-1">${title}</div><div class="text-sm font-black">${cpk.toFixed(2)}</div>`;
-            summaryCards.appendChild(sCard);
+            // 요약 리스트 (상단)
+            const s = document.createElement('div');
+            s.className = 'px-4 py-2 border rounded-full text-[11px] font-bold bg-gray-50';
+            s.innerHTML = `${title}: ${cpk.toFixed(2)}`;
+            summaryList.appendChild(s);
 
             const section = document.createElement('div');
-            section.className = 'analysis-section';
+            section.className = 'content-card';
             section.innerHTML = `
-                <div class="flex justify-between items-end mb-12">
-                    <h2 class="text-4xl font-black uppercase">${title}</h2>
-                    <div class="text-right">
-                        <span class="text-5xl font-black ${cpk < 1.33 ? 'text-red-600' : 'text-blue-600'}">${cpk.toFixed(3)}</span>
-                        <p class="text-xs font-bold text-gray-400 mt-2 uppercase tracking-widest">Calculated CPK Value</p>
+                <div>
+                    <h2 class="param-title">${title}</h2>
+                    <div class="metric-group">
+                        <span class="m-label">Cpk (단기 공정 능력)</span>
+                        <span class="m-highlight ${cpk < 1.33 ? 'text-red-500' : 'text-blue-700'}">${cpk.toFixed(3)}</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-y-6 gap-x-4 mt-10">
+                        <div class="metric-group"><span class="m-label">표본 개수 (N)</span><span class="m-value">${n}</span></div>
+                        <div class="metric-group"><span class="m-label">규격 상한/하한</span><span class="m-value">${lsl} ~ ${usl}</span></div>
+                        <div class="metric-group"><span class="m-label">평균 (Mean)</span><span class="m-value">${mean.toFixed(4)}</span></div>
+                        <div class="metric-group"><span class="m-label">최빈값 (Mode)</span><span class="m-value text-purple-600 font-black">${mode.toFixed(4)}</span></div>
+                        <div class="metric-group border-t pt-4"><span class="m-label">Cp / Pp</span><span class="m-value">${cp.toFixed(3)}</span></div>
+                        <div class="metric-group border-t pt-4"><span class="m-label">Cpk / Ppk</span><span class="m-value text-blue-600">${cpk.toFixed(3)}</span></div>
                     </div>
                 </div>
-                
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-20">
-                    <div class="lg:col-span-4">
-                        <div class="metric-row"><span class="metric-label">Sample (N)</span><span class="metric-value">${n}</span></div>
-                        <div class="metric-row"><span class="metric-label">LSL / USL</span><span class="metric-value">${lsl} / ${usl}</span></div>
-                        <div class="metric-row"><span class="metric-label">Mean (μ)</span><span class="metric-value">${mean.toFixed(4)}</span></div>
-                        <div class="metric-row"><span class="metric-label">Mode (Mo)</span><span class="metric-value">${mode.toFixed(4)}</span></div>
-                        <div class="metric-row"><span class="metric-label">Std Dev (σ)</span><span class="metric-value">${std.toFixed(4)}</span></div>
-                        <div class="metric-row"><span class="metric-label">CV (%)</span><span class="metric-value">${cv.toFixed(2)}%</span></div>
-                        <div class="metric-row"><span class="metric-label">Cp / Pp</span><span class="metric-value">${cp.toFixed(3)}</span></div>
-                        <div class="metric-row" style="border-bottom:none"><span class="metric-label">Cpk / Ppk</span><span class="metric-value text-blue-600">${cpk.toFixed(3)}</span></div>
-                    </div>
-                    <div class="lg:col-span-8">
-                        <div class="chart-area"><canvas id="chart-${idx}"></canvas></div>
-                    </div>
+                <div class="chart-box">
+                    <canvas id="canvas-${idx}"></canvas>
                 </div>
             `;
-            resultsWrapper.appendChild(section);
-            renderChart(`chart-${idx}`, mean, mode, std, lsl, usl, values);
+            mainContainer.appendChild(section);
+            render(idx, mean, mode, std, lsl, usl, values);
         }
 
-        function renderChart(id, mean, mode, std, lsl, usl, values) {
-            const ctx = document.getElementById(id).getContext('2d');
+        function render(idx, mean, mode, std, lsl, usl, values) {
+            const ctx = document.getElementById(`canvas-${idx}`).getContext('2d');
             const points = [];
-            const padding = std * 2.5;
-            const minX = Math.min(lsl, ...values) - padding;
-            const maxX = Math.max(usl, ...values) + padding;
-            
-            for (let x = minX; x <= maxX; x += (maxX - minX) / 100) {
-                const y = (1 / (std * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - mean) / std, 2));
+            const range = std * 4;
+            const minX = Math.min(lsl, ...values) - range;
+            const maxX = Math.max(usl, ...values) + range;
+
+            // 로직 핵심: 최빈값(Mode) 지점에서 가장 높은 뾰족한 곡선 생성
+            for (let x = minX; x <= maxX; x += (maxX - minX) / 200) {
+                const y = (1 / (std * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - mode) / std, 2));
                 points.push({ x, y });
             }
 
@@ -198,15 +193,14 @@
                 type: 'scatter',
                 data: {
                     datasets: [
-                        { label: 'Normal Dist', data: points, showLine: true, fill: false, borderColor: '#000', borderWidth: 2, pointRadius: 0, tension: 0.4 },
-                        { label: 'Data Points', data: values.map(v => ({ x: v, y: 0 })), pointBackgroundColor: 'rgba(0, 0, 0, 0.2)', pointRadius: 3 }
+                        { label: '분포', data: points, showLine: true, fill: true, backgroundColor: 'rgba(0,0,0,0.02)', borderColor: '#000', borderWidth: 2.5, pointRadius: 0, tension: 0.3 },
+                        { label: '측정치', data: values.map(v => ({ x: v, y: 0 })), pointBackgroundColor: 'rgba(0,0,0,0.15)', pointRadius: 3 }
                     ]
                 },
                 options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
+                    responsive: true, maintainAspectRatio: false,
                     scales: {
-                        x: { type: 'linear', grid: { display: false }, ticks: { font: { size: 16, weight: 'bold' }, color: '#000' } },
+                        x: { grid: { display: false }, ticks: { font: { size: 14, weight: '600' }, color: '#000' } },
                         y: { display: false }
                     },
                     plugins: { legend: { display: false } }
@@ -214,38 +208,21 @@
                 plugins: [{
                     afterDraw: (chart) => {
                         const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
-                        
-                        const drawMarker = (val, label, color, isDashed, side) => {
+                        const draw = (val, label, color, dash, yOff) => {
                             const px = x.getPixelForValue(val);
                             if (px < 0 || px > chart.width) return;
-                            ctx.save();
-                            ctx.beginPath();
-                            if(isDashed) ctx.setLineDash([5,5]);
-                            ctx.moveTo(px, top);
-                            ctx.lineTo(px, bottom);
-                            ctx.strokeStyle = color;
-                            ctx.lineWidth = 3;
-                            ctx.stroke();
-
-                            // 텍스트 위치 겹침 방지 로직 (side 매개변수 사용)
-                            ctx.fillStyle = color;
-                            ctx.font = '900 18px Pretendard';
-                            let textX = px + 8;
-                            let textY = top + 30;
-                            
-                            // Mean과 Mode가 너무 가까울 경우 텍스트를 위아래로 분리
-                            if (label.includes('Mo')) {
-                                textY = top + 60; // Mode 텍스트는 좀 더 아래에 표시
-                            }
-                            
-                            ctx.fillText(label, textX, textY);
+                            ctx.save(); ctx.beginPath();
+                            if(dash) ctx.setLineDash([8,8]);
+                            ctx.moveTo(px, top); ctx.lineTo(px, bottom);
+                            ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.stroke();
+                            ctx.fillStyle = color; ctx.font = 'bold 15px Inter';
+                            ctx.fillText(label, px + 10, top + yOff);
                             ctx.restore();
                         };
-
-                        drawMarker(lsl, 'LSL', '#ff0000', true);
-                        drawMarker(usl, 'USL', '#ff0000', true);
-                        drawMarker(mean, 'MEAN (μ)', '#000', false);
-                        drawMarker(mode, 'MODE (Mo)', '#666', true);
+                        draw(lsl, 'LSL (하한)', '#FF3B30', true, 20);
+                        draw(usl, 'USL (상한)', '#FF3B30', true, 20);
+                        draw(mean, '평균', '#000', false, 50);
+                        draw(mode, '최빈값 (PEAK)', '#8E44AD', true, 100);
                     }
                 }]
             });
